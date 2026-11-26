@@ -19,17 +19,24 @@ public class Database{
         return istance;
     }
 
-    public void insertPokemon(int id, String nome, String type1, String type2){
+    public void insertPokemon(Pokemon pokemon)  {
         //prova connessione
         if(!testConnection()){
             throw new RuntimeException("Impossibile collegarsi al db");
         }
         //preparazione query
 
-        String query = "INSERT INTO pokemon(id, nome, tipo1, tipo2) VALUES(" + id + ", '" + nome + "', '" + type1 + "', '" + type2 + "');";
+        String query = "INSERT INTO pokemon(id, nome, tipo1, tipo2) VALUES(?, ?, ?, ?)";
 
         try{
             PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, pokemon.id());
+            statement.setString(2, pokemon.name());
+            statement.setString(3, pokemon.types().getFirst().type().name());
+            if(pokemon.types().size() > 1)
+                statement.setString(4, pokemon.types().getLast().type().name());
+            else
+               statement.setNull(4, java.sql.Types.VARCHAR);
             statement.execute();
         }catch(SQLException e){
             throw new RuntimeException("Inserimento fallito! " + e.getMessage());

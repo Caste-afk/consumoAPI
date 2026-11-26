@@ -24,11 +24,12 @@ void main(){
                 valore = database.getValoriPokemon(nomePokemon) + " | preso dal db";
             } else {
                 Pokemon pkm = api.getPokemonByName(nomePokemon);
-                database.insertPokemon(pkm.id(), pkm.name(), pkm.types().getFirst().type().name(), (pkm.types().get(1).type().name() == null ? "" : pkm.types().get(1).type().name()));
-                valore = pkm.id() + ", " + pkm.name() + ", " + pkm.types().getFirst().type().name() + ", " + (pkm.types().get(1).type().name() == null ? "" : pkm.types().get(1).type().name()) + " | preso da api";
+                database.insertPokemon(pkm);
+                valore = pkm.toString();
             }
         } catch (Exception e) {
             System.err.println(e.getMessage());
+            throw new RuntimeException(e);
         }
         println(valore);
 
