@@ -16,21 +16,27 @@ void main(){
     } catch (SQLException e) {
         throw new RuntimeException(e);
     }
-
     String valore = "vuoto";
+
+    while (!valore.equals("esci")){
+
         try {
-            String nomePokemon = readln("Inserisci il nome di un pokemon: ");
+            String nomePokemon = readln("Premi 'esci' per uscire\nInserisci il nome di un pokemon: ");
             if (database.controllaSePresente(nomePokemon)) {
                 valore = database.getValoriPokemon(nomePokemon) + " | preso dal db";
             } else {
                 Pokemon pkm = api.getPokemonByName(nomePokemon);
                 database.insertPokemon(pkm);
-                valore = pkm.toString();
+                valore = pkm.toString() + " | preso dall'API";
             }
         } catch (Exception e) {
-            System.err.println(e.getMessage());
-            throw new RuntimeException(e);
+            if (e.getMessage().equals("Failed : HTTP error code : 404")) {
+                println("Pokemon non trovato! " +  valore + "non presente ne in API che in DB");
+            }else{
+                throw new RuntimeException(e);
+            }
         }
         println(valore);
+    }
 
 }
